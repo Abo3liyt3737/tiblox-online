@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiblox Studio & Avatar</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* شاشة تسجيل الدخول */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #0d0d0d;
+        }
+
+        .login-box {
+            background: #191919;
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            text-align: center;
+            border: 1px solid #262626;
+        }
+
+        .login-box h1 {
+            font-size: 32px;
+            margin-bottom: 25px;
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #a0a0a0;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 15px;
+            background: #232323;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #0074e4;
+            background: #2a2a2a;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #0074e4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background: #005bb5;
+        }
+
+        /* شاشة الهوم الرئيسية */
+        #home-screen {
+            display: none;
+            height: 100vh;
+            background-color: #121212;
+            flex-direction: column;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #191919;
+            padding: 12px 25px;
+            border-bottom: 1px solid #262626;
+            height: 60px;
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            list-style: none;
+        }
+
+        .nav-links li a {
+            color: #b0b0b0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-links li a:hover {
+            color: #fff;
+        }
+
+        /* زر صناعة لعبة المميز في الناف بار */
+        .create-game-btn {
+            background: #00b06f;
+            color: white;
+            padding: 7px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .create-game-btn:hover {
+            background: #00965e;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            background: #232323;
+            padding: 6px 12px;
+            border-radius: 20px;
+            gap: 10px;
+            border: 1px solid #333;
+        }
+
+        .robux-num {
+            color: #00b06f;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .main-container {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #191919;
+            border-left: 1px solid #262626;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-item {
+            padding: 12px 15px;
+            color: #b0b0b0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: #262626;
+            color: #fff;
+        }
+
+        /* محتوى الصفحات الديناميكية */
+        .content-area {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active-page {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        /* --- تصميم قسم الأفاتار --- */
+        .avatar-builder-container {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .avatar-preview-box {
+            width: 320px;
+            height: 380px;
+            background: #191919;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* شخصية افتراضية مصنوعة بـ CSS */
+        .avatar-character {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .avatar-head {
+            width: 70px;
+            height: 70px;
+            background: #f5c842; /* لون البشرة الافتراضي */
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .avatar-torso {
+            width: 110px;
+            height: 130px;
+            background: #0074e4; /* لون التيشيرت الافتراضي */
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .avatar-legs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .avatar-leg {
+            width: 50px;
+            height: 120px;
+            background: #111; /* لون البنطلون */
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .customization-panel {
+            flex-grow: 1;
+            background: #191919;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .custom-group {
+            margin-bottom: 20px;
+        }
+
+        .custom-group label {
+            display: block;
+            font-size: 14px;
+            color: #b0b0b0;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 12px;
+        }
+
+        .color-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+            border-color: #fff;
+        }
+
+        /* --- تصميم صفحة صناعة لعبة (Studio) --- */
+        .studio-box {
+            background: #191919;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .studio-box h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .studio-box p {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .big-action-btn {
+            background: #0074e4;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .big-action-btn:hover {
+            background: #005bb5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>Tiblox</h1>
+            <div class="input-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="username" placeholder="أدخل اسم المستخدم">
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+            <button class="login-btn" onclick="login()">تسجيل الدخول</button>
+        </div>
+    </div>
+
+    <!-- شاشة الهوم الرئيسية -->
+    <div id="home-screen">
+        <div class="navbar">
+            <div class="nav-left">
+                <div class="logo">Tiblox</div>
+                <ul class="nav-links">
+                    <li><a href="#" onclick="switchTab('home')">الرئيسية</a></li>
+                    <li><a href="#" onclick="switchTab('avatar')">الأفاتار</a></li>
+                    <li><a href="#" onclick="switchTab('studio')">استوديو الصانع</a></li>
+                </ul>
+            </div>
+            <div class="nav-right">
+                <!-- زر صناعة لعبة -->
+                <button class="create-game-btn" onclick="switchTab('studio')">+ صناعة لعبة</button>
+                <div class="user-pill">
+                    <span class="robux-num">R$ 3,200</span>
+                    <span id="display-user" style="font-weight: bold; font-size: 13px;">اللاعب</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="sidebar">
+                <div class="sidebar-item active" id="menu-home" onclick="switchTab('home')">🏠 الرئيسية</div>
+                <div class="sidebar-item" id="menu-avatar" onclick="switchTab('avatar')">👤 الأفاتار</div>
+                <div class="sidebar-item" id="menu-studio" onclick="switchTab('studio')">🛠️ صناعة لعبة</div>
+                <div class="sidebar-item" id="menu-chat" onclick="switchTab('chat')">💬 الدردشة</div>
+            </div>
+
+            <div class="content-area">
+                
+                <!-- 1. صفحة الرئيسية -->
+                <div id="section-home" class="page-section active-page">
+                    <div class="section-title">مرحباً بك في منصة Tiblox</div>
+                    <p style="color: #aaa; line-height: 1.6;">تم تخصيص هذه المنصة بالكامل لتطوير الألعاب وتصميم الأفاتار الخاص بك. اختر من القائمة الجانبية "صناعة لعبة" لتبدأ في ابتكار عوالمك الخاصة، أو عدل مظهرك من قسم "الأفاتار".</p>
+                </div>
+
+                <!-- 2. صفحة تعديل الأفاتار (شغل عالي) -->
+                <div id="section-avatar" class="page-section">
+                    <div class="section-title">محرر شخصية الأفاتار</div>
+                    
+                    <div class="avatar-builder-container">
+                        <!-- معاينة الشخصية -->
+                        <div class="avatar-preview-box">
+                            <div class="avatar-character">
+                                <div class="avatar-head" id="preview-head"></div>
+                                <div class="avatar-torso" id="preview-torso"></div>
+                                <div class="avatar-legs">
+                                    <div class="avatar-leg" id="preview-leg1"></div>
+                                    <div class="avatar-leg" id="preview-leg2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- لوحة التحكم وتغيير الألوان -->
+                        <div class="customization-panel">
+                            <div class="custom-group">
+                                <label>تغيير لون لون التيشيرت (Torso):</label>
+                                <div class="color-options">
+                                    <div class="color-btn" style="background: #0074e4;" onclick="changeColor('torso', '#0074e4')"></div>
+                                    <div class="color-btn" style="background: #e40046;" onclick="changeColor('torso', '#e40046')"></div>
+                                    <div class="color-btn" style="background: #00b06f;" onclick="changeColor('torso', '#00b06f')"></div>
+                                    <div class="color-btn" style="background: #f5c842;" onclick="changeColor('torso', '#f5c842')"></div>
+                                    <div class="color-btn" style="background: #9b59b6;" onclick="changeColor('torso', '#9b59b6')"></div>
+                                </div>
+                            </div>
+
+                            <div class="custom-group">
+                                <label>تغيير لون البنطلون (Legs):</label>
+                                <div class="color-options">
+                                    <div class="color-btn" style="background: #111;" onclick="changeColor('legs', '#111')"></div>
+                                    <div class="color-btn" style="background: #34495e;" onclick="changeColor('legs', '#34495e')"></div>
+                                    <div class="color-btn" style="background: #d35400;" onclick="changeColor('legs', '#d35400')"></div>
+                                    <div class="color-btn" style="background: #7f8c8d;" onclick="changeColor('legs', '#7f8c8d')"></div>
+                                </div>
+                            </div>
+
+                            <div class="custom-group">
+                                <label>تغيير لون البشرة (Head):</label>
+                                <div class="color-options">
+                                    <div class="color-btn" style="background: #f5c842;" onclick="changeColor('head', '#f5c842')"></div>
+                                    <div class="color-btn" style="background: #e0ac69;" onclick="changeColor('head', '#e0ac69')"></div>
+                                    <div class="color-btn" style="background: #8d5524;" onclick="changeColor('head', '#8d5524')"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. صفحة صناعة لعبة (Studio) -->
+                <div id="section-studio" class="page-section">
+                    <div class="section-title">Tiblox Studio - ابتكار الألعاب</div>
+                    <div class="studio-box">
+                        <h3>جاهز لبناء لعبتك الأولى؟</h3>
+                        <p>هنا يمكنك إنشاء عوالم ثلاثية الأبعاد وبرمجتها بالكامل.</p>
+                        <button class="big-action-btn" onclick="alert('جاري فتح محرك الألعاب في Tiblox Studio...')">إنشاء مشروع جديد 🚀</button>
+                    </div>
+                </div>
+
+                <!-- 4. صفحة الدردشة -->
+                <div id="section-chat" class="page-section">
+                    <div class="section-title">دردشة الأصدقاء</div>
+                    <p style="color: #888;">لا توجد رسائل جديدة حالياً.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            const username = document.getElementById('username').value;
+            if(username.trim() === "") {
+                alert("يرجى إدخال اسم المستخدم!");
+                return;
+            }
+            document.getElementById('display-user').innerText = username;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('home-screen').style.display = 'flex';
+        }
+
+        // دالة التنقل بين التبويبات بدون إعادة تحميل الصفحة
+        function switchTab(tabName) {
+            // إخفاء كل الأقسام
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(sec => sec.classList.remove('active-page'));
+
+            // إزالة الكلاس النشط من القائمة الجانبية
+            const menuItems = document.querySelectorAll('.sidebar-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+
+            // إظهار القسم المطلوب وتنشيط الزر الخاص به
+            document.getElementById('section-' + tabName).classList.add('active-page');
+            
+            const activeMenu = document.getElementById('menu-' + tabName);
+            if(activeMenu) {
+                activeMenu.classList.add('active');
+            }
+        }
+
+        // دالة تغيير ألوان الأفاتار التفاعلية
+        function changeColor(part, color) {
+            if(part === 'torso') {
+                document.getElementById('preview-torso').style.backgroundColor = color;
+            } else if(part === 'legs') {
+                document.getElementById('preview-leg1').style.backgroundColor = color;
+                document.getElementById('preview-leg2').style.backgroundColor = color;
+            } else if(part === 'head') {
+                document.getElementById('preview-head').style.backgroundColor = color;
+            }
+        }
+    </script>
+
+</body>
+</html>
